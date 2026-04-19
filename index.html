@@ -1,12 +1,1006 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Giải Phương Trình Bậc 2</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giai Phuong Trinh Bac 2 - Ung Dung Toan Hoc Chuyen Nghiep</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: white;
+            font-weight: 700;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.1rem;
+        }
+
+        .icon {
+            display: inline-block;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .equation-display {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .equation-display.highlight {
+            background: linear-gradient(135deg, #1e3a5f 0%, #3d7ab5 100%);
+            transform: scale(1.02);
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 640px) {
+            .inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        .input-a input:focus { border-color: #f43f5e; }
+        .input-a label { color: #f43f5e; }
+        .input-b input:focus { border-color: #f59e0b; }
+        .input-b label { color: #f59e0b; }
+        .input-c input:focus { border-color: #10b981; }
+        .input-c label { color: #10b981; }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.1);
+            margin-left: 8px;
+        }
+
+        .btn-solve {
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-solve:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-solve:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-solve:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-banner {
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status-banner.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 2px solid #10b981;
+            color: #065f46;
+        }
+
+        .status-banner.info {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 2px solid #3b82f6;
+            color: #1e40af;
+        }
+
+        .status-banner.warning {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            color: #92400e;
+        }
+
+        .status-banner.danger {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 2px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .status-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .steps-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .step-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: #1e293b;
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-family: 'Inter', sans-serif;
+            margin-bottom: 5px;
+        }
+
+        .solutions-box {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            border-radius: 15px;
+            padding: 30px;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .solution-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+        }
+
+        .solution-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .solution-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .solution-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-family: 'Inter', sans-serif;
+            min-width: 80px;
+        }
+
+        .delta-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .delta-card {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .delta-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .delta-card.active {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+
+        .delta-card h4 {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .delta-card .delta-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .delta-card .delta-desc {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .tips-section {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #f59e0b;
+        }
+
+        .tips-title {
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .tip-item {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tip-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.02);
+        }
+
+        .tip-item code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f59e0b;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-right: 5px;
+        }
+
+        .tip-item span {
+            color: #92400e;
+            font-size: 0.95rem;
+        }
+
+        .formula-box {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .formula-box p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .formula-box .formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.3rem;
+            color: #1e293b;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: white;
+            text-decoration: none;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.5);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            background: #fee2e2;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            font-weight: 500;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon">&#128104;&#8205;&#128187;</div>
+            <h1>Giai Phuong Trinh Bac 2</h1>
+            <p>Ung dung giai toan chuyen nghiep - De su dung - Chinh xac</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <span>&#9881;&#65039;</span>
+                <span>Nhap cac he so cua phuong trinh</span>
+            </div>
+
+            <div class="equation-display" id="equationDisplay">
+                ax&#178; + bx + c = 0
+            </div>
+
+            <div class="inputs-grid">
+                <div class="input-group input-a">
+                    <label>
+                        He so a
+                        <span class="badge">x&#178;</span>
+                    </label>
+                    <input type="number" id="inputA" placeholder="1" step="any">
+                </div>
+                <div class="input-group input-b">
+                    <label>
+                        He so b
+                        <span class="badge">x</span>
+                    </label>
+                    <input type="number" id="inputB" placeholder="-5" step="any">
+                </div>
+                <div class="input-group input-c">
+                    <label>
+                        He so c
+                        <span class="badge">hang so</span>
+                    </label>
+                    <input type="number" id="inputC" placeholder="6" step="any">
+                </div>
+            </div>
+
+            <div class="error-msg" id="errorMsg"></div>
+
+            <button class="btn-solve" id="btnSolve">
+                &#128640; Giai Phuong Trinh
+            </button>
+
+            <div class="status-banner" id="statusBanner"></div>
+
+            <div class="result-section" id="resultSection">
+                <div class="steps-box" id="stepsBox" style="display: none;">
+                    <h3 style="margin-bottom: 15px; color: #1e293b;">&#128196; Cac buoc giai:</h3>
+                    <div id="stepsContent"></div>
+                </div>
+
+                <div class="delta-info" id="deltaInfo" style="display: none;">
+                    <div class="delta-card" id="deltaCard1">
+                        <h4>&#916; &gt; 0</h4>
+                        <div class="delta-value">2 nghiem</div>
+                        <div class="delta-desc">Nghiem phan biet</div>
+                    </div>
+                    <div class="delta-card" id="deltaCard2">
+                        <h4>&#916; = 0</h4>
+                        <div class="delta-value">1 nghiem</div>
+                        <div class="delta-desc">Nghiem kep</div>
+                    </div>
+                    <div class="delta-card" id="deltaCard3">
+                        <h4>&#916; &lt; 0</h4>
+                        <div class="delta-value">0 nghiem</div>
+                        <div class="delta-desc">Nghiem phuc</div>
+                    </div>
+                </div>
+
+                <div class="solutions-box" id="solutionsBox" style="display: none;">
+                    <h3 style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                        <span>&#127919;</span>
+                        <span>Ket qua:</span>
+                    </h3>
+                    <div id="solutionsContent"></div>
+                </div>
+
+                <div class="formula-box">
+                    <p>&#128200; Cong thuc nghiem:</p>
+                    <div class="formula">x = (-b &#177; &#8730;&#916;) / (2a)</div>
+                    <p style="margin-top: 10px;">voi <strong>&#916; = b&#178; - 4ac</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="tips-title">
+                <span>&#128161;</span>
+                <span>Thu cac phuong trinh mau:</span>
+            </div>
+            <div class="tips-grid">
+                <div class="tip-item" data-a="1" data-b="-5" data-c="6">
+                    <code>a=1, b=-5, c=6</code>
+                    <span>&#8594; &#916;=1, x&#8321;=2, x&#8322;=3</span>
+                </div>
+                <div class="tip-item" data-a="1" data-b="-4" data-c="4">
+                    <code>a=1, b=-4, c=4</code>
+                    <span>&#8594; &#916;=0, x=2</span>
+                </div>
+                <div class="tip-item" data-a="1" data-b="2" data-c="5">
+                    <code>a=1, b=2, c=5</code>
+                    <span>&#8594; &#916;=-16, nghiem phuc</span>
+                </div>
+                <div class="tip-item" data-a="2" data-b="-5" data-c="-3">
+                    <code>a=2, b=-5, c=-3</code>
+                    <span>&#8594; &#916;=49, x&#8321;=3, x&#8322;=-0.5</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&#129504; Ung Dung Toan Hoc Chuyen Nghiep - 2026</p>
+            <p style="margin-top: 5px;">Phat trien voi &#10084; cho hoc sinh, sinh vien Viet Nam</p>
+        </div>
+    </div>
+
+    <script>
+        const inputA = document.getElementById('inputA');
+        const inputB = document.getElementById('inputB');
+        const inputC = document.getElementById('inputC');
+        const equationDisplay = document.getElementById('equationDisplay');
+        const btnSolve = document.getElementById('btnSolve');
+        const errorMsg = document.getElementById('errorMsg');
+        const statusBanner = document.getElementById('statusBanner');
+        const resultSection = document.getElementById('resultSection');
+        const stepsBox = document.getElementById('stepsBox');
+        const stepsContent = document.getElementById('stepsContent');
+        const deltaInfo = document.getElementById('deltaInfo');
+        const solutionsBox = document.getElementById('solutionsBox');
+        const solutionsContent = document.getElementById('solutionsContent');
+        const tipItems = document.querySelectorAll('.tip-item');
+
+        function updateEquation() {
+            const a = inputA.value || 'a';
+            const b = inputB.value;
+            const c = inputC.value;
+            
+            let equation = '';
+            
+            equation += a + 'x&#178;';
+            
+            if (b) {
+                const bNum = parseFloat(b);
+                if (bNum >= 0) {
+                    equation += ' + ' + b + 'x';
+                } else {
+                    equation += ' - ' + Math.abs(bNum) + 'x';
+                }
+            } else if (b === '' && a === 'a') {
+                equation += ' + bx';
+            }
+            
+            if (c) {
+                const cNum = parseFloat(c);
+                if (cNum >= 0) {
+                    equation += ' + ' + c;
+                } else {
+                    equation += ' - ' + Math.abs(cNum);
+                }
+            } else if (c === '' && a === 'a') {
+                equation += ' + c';
+            }
+            
+            equation += ' = 0';
+            equationDisplay.textContent = equation;
+            
+            hideResults();
+        }
+
+        function hideResults() {
+            statusBanner.style.display = 'none';
+            resultSection.classList.remove('show');
+            stepsBox.style.display = 'none';
+            deltaInfo.style.display = 'none';
+            solutionsBox.style.display = 'none';
+            errorMsg.style.display = 'none';
+            
+            document.querySelectorAll('.delta-card').forEach(card => {
+                card.classList.remove('active');
+            });
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+        }
+
+        function formatNumber(num) {
+            if (Number.isInteger(num)) {
+                return num.toString();
+            }
+            const rounded = Math.round(num * 1000000) / 1000000;
+            return rounded.toString();
+        }
+
+        function solveEquation() {
+            const a = parseFloat(inputA.value);
+            const b = parseFloat(inputB.value);
+            const c = parseFloat(inputC.value);
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                showError('Vui long nhap dung gia tri cho tat ca cac he so a, b, c!');
+                return;
+            }
+
+            if (a === 0) {
+                solveLinear(b, c);
+                return;
+            }
+
+            hideResults();
+
+            const delta = b * b - 4 * a * c;
+            const deltaDisplay = formatNumber(delta);
+
+            let stepsHTML = `
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-label">Tinh discriminant (Delta):</div>
+                        <div>&#916; = b&#178; - 4ac</div>
+                        <div style="margin-top: 5px; color: #667eea;">&#916; = ${formatNumber(b * b)} - 4 &#215; ${a} &#215; ${c}</div>
+                        <div style="margin-top: 5px; color: #667eea;">&#916; = ${formatNumber(b * b)} - ${formatNumber(4 * a * c)}</div>
+                        <div style="margin-top: 5px; font-weight: 600; color: #1e293b;">&#916; = ${deltaDisplay}</div>
+                    </div>
+                </div>
+            `;
+
+            let solutionsHTML = '';
+            let statusHTML = '';
+
+            if (delta > 0) {
+                const sqrtDelta = Math.sqrt(delta);
+                const x1 = (-b + sqrtDelta) / (2 * a);
+                const x2 = (-b - sqrtDelta) / (2 * a);
+
+                stepsHTML += `
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-label">Tinh &#8730;&#916;:</div>
+                            <div>&#8730;&#916; = &#8730;${deltaDisplay} = ${formatNumber(sqrtDelta)}</div>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-label">Ap dung cong thuc:</div>
+                            <div>x&#8321; = (-b + &#8730;&#916;) / (2a) = (-${formatNumber(b)} + ${formatNumber(sqrtDelta)}) / (2 &#215; ${a})</div>
+                            <div style="margin-top: 5px;">x&#8321; = ${formatNumber(-b + sqrtDelta)} / ${formatNumber(2 * a)} = <strong>${formatNumber(x1)}</strong></div>
+                            <div style="margin-top: 10px;">x&#8322; = (-b - &#8730;&#916;) / (2a) = (-${formatNumber(b)} - ${formatNumber(sqrtDelta)}) / (2 &#215; ${a})</div>
+                            <div style="margin-top: 5px;">x&#8322; = ${formatNumber(-b - sqrtDelta)} / ${formatNumber(2 * a)} = <strong>${formatNumber(x2)}</strong></div>
+                        </div>
+                    </div>
+                `;
+
+                solutionsHTML = `
+                    <div class="solution-item">
+                        <span class="solution-label">x&#8321; =</span>
+                        <span>${formatNumber(x1)}</span>
+                    </div>
+                    <div class="solution-item">
+                        <span class="solution-label">x&#8322; =</span>
+                        <span>${formatNumber(x2)}</span>
+                    </div>
+                `;
+
+                statusHTML = `
+                    <div class="status-title">&#10004; Phuong trinh co 2 nghiem phan biet!</div>
+                    <div>Dieu kien: &#916; = ${deltaDisplay} &gt; 0 - Phuong trinh co 2 nghiem thuc phan biet</div>
+                `;
+
+                document.getElementById('deltaCard1').classList.add('active');
+            } else if (delta === 0) {
+                const x = -b / (2 * a);
+
+                stepsHTML += `
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-label">Ap dung cong thuc nghiem kep:</div>
+                            <div>x = -b / (2a) = -${formatNumber(b)} / (2 &#215; ${a})</div>
+                            <div style="margin-top: 5px;">x = ${formatNumber(-b)} / ${formatNumber(2 * a)} = <strong>${formatNumber(x)}</strong></div>
+                        </div>
+                    </div>
+                `;
+
+                solutionsHTML = `
+                    <div class="solution-item">
+                        <span class="solution-label">x =</span>
+                        <span>${formatNumber(x)} (nghiem kep)</span>
+                    </div>
+                `;
+
+                statusHTML = `
+                    <div class="status-title">&#8634; Phuong trinh co nghiem kep!</div>
+                    <div>Dieu kien: &#916; = 0 - Phuong trinh co 1 nghiem thuc (nghiem kep)</div>
+                `;
+
+                document.getElementById('deltaCard2').classList.add('active');
+            } else {
+                const sqrtDeltaAbs = Math.sqrt(-delta);
+                const realPart = formatNumber(-b / (2 * a));
+                const imagPart = formatNumber(sqrtDeltaAbs / (2 * a));
+
+                stepsHTML += `
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-label">Vi &#916; &lt; 0, ta tinh &#8730;|&#916;|:</div>
+                            <div>&#8730;|&#916;| = &#8730;${formatNumber(-delta)} = ${formatNumber(sqrtDeltaAbs)}</div>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-label">Ap dung cong thuc nghiem phuc:</div>
+                            <div>x = (-b &#177; i&#8730;|&#916;|) / (2a)</div>
+                            <div style="margin-top: 5px;">x = (-${formatNumber(b)} &#177; i${formatNumber(sqrtDeltaAbs)}) / (2 &#215; ${a})</div>
+                            <div style="margin-top: 5px;">x = ${formatNumber(-b)} / ${formatNumber(2 * a)} &#177; i${formatNumber(sqrtDeltaAbs)} / ${formatNumber(2 * a)}</div>
+                            <div style="margin-top: 5px;">x = <strong>${realPart} &#177; i${imagPart}</strong></div>
+                        </div>
+                    </div>
+                `;
+
+                solutionsHTML = `
+                    <div class="solution-item">
+                        <span class="solution-label">x&#8321; =</span>
+                        <span>${realPart} + i${imagPart}</span>
+                    </div>
+                    <div class="solution-item">
+                        <span class="solution-label">x&#8322; =</span>
+                        <span>${realPart} - i${imagPart}</span>
+                    </div>
+                `;
+
+                statusHTML = `
+                    <div class="status-title">&#9889; Phuong trinh co nghiem phuc!</div>
+                    <div>Dieu kien: &#916; = ${deltaDisplay} &lt; 0 - Phuong trinh khong co nghiem thuc, chi co nghiem phuc</div>
+                `;
+
+                document.getElementById('deltaCard3').classList.add('active');
+            }
+
+            stepsContent.innerHTML = stepsHTML;
+            solutionsContent.innerHTML = solutionsHTML;
+            
+            statusBanner.innerHTML = statusHTML;
+            statusBanner.className = 'status-banner';
+            statusBanner.style.display = 'block';
+
+            if (delta > 0) {
+                statusBanner.classList.add('success');
+            } else if (delta === 0) {
+                statusBanner.classList.add('info');
+            } else {
+                statusBanner.classList.add('warning');
+            }
+
+            resultSection.classList.add('show');
+            stepsBox.style.display = 'block';
+            deltaInfo.style.display = 'flex';
+            solutionsBox.style.display = 'block';
+
+            equationDisplay.classList.add('highlight');
+            setTimeout(() => {
+                equationDisplay.classList.remove('highlight');
+            }, 300);
+        }
+
+        function solveLinear(b, c) {
+            hideResults();
+
+            let stepsHTML, solutionsHTML, statusHTML, statusClass;
+
+            if (b === 0) {
+                if (c === 0) {
+                    stepsHTML = `
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-label">Phuong trinh tro thanh:</div>
+                                <div>0 &#215; x + 0 = 0</div>
+                                <div style="margin-top: 5px;">- 0 = 0 (luon dung)</div>
+                            </div>
+                        </div>
+                    `;
+                    solutionsHTML = `
+                        <div class="solution-item">
+                            <span style="text-align: center; width: 100;">&#10024; Vo so nghiem</span>
+                        </div>
+                    `;
+                    statusHTML = `
+                        <div class="status-title">&#8734; Vo so nghiem!</div>
+                        <div>Phuong trinh dung voi moi gia tri cua x</div>
+                    `;
+                    statusClass = 'info';
+                } else {
+                    stepsHTML = `
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <div class="step-label">Phuong trinh tro thanh:</div>
+                                <div>0 &#215; x + ${formatNumber(c)} = 0</div>
+                                <div style="margin-top: 5px;">- ${formatNumber(c)} = 0 (vo ly)</div>
+                            </div>
+                        </div>
+                    `;
+                    solutionsHTML = `
+                        <div class="solution-item">
+                            <span style="text-align: center; width: 100;">&#10060; Vo nghiem</span>
+                        </div>
+                    `;
+                    statusHTML = `
+                        <div class="status-title">&#128683; Vo nghiem!</div>
+                        <div>Phuong trinh khong co nghiem nao thoa man</div>
+                    `;
+                    statusClass = 'danger';
+                }
+            } else {
+                const x = -c / b;
+                stepsHTML = `
+                    <div class="step-item">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-label">Phuong trinh bac nhat:</div>
+                            <div>bx + c = 0</div>
+                        </div>
+                    </div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-label">Giai phuong trinh:</div>
+                            <div>x = -c / b = -${formatNumber(c)} / ${formatNumber(b)}</div>
+                            <div style="margin-top: 5px;">= <strong>${formatNumber(x)}</strong></div>
+                        </div>
+                    </div>
+                `;
+                solutionsHTML = `
+                    <div class="solution-item">
+                        <span class="solution-label">x =</span>
+                        <span>${formatNumber(x)}</span>
+                    </div>
+                `;
+                statusHTML = `
+                    <div class="status-title">&#128202; Phuong trinh bac nhat - Co 1 nghiem!</div>
+                    <div>Vi a = 0, phuong trinh tro thanh phuong trinh bac nhat</div>
+                `;
+                statusClass = 'success';
+            }
+
+            stepsContent.innerHTML = stepsHTML;
+            solutionsContent.innerHTML = solutionsHTML;
+            statusBanner.innerHTML = statusHTML;
+            statusBanner.className = `status-banner ${statusClass}`;
+            statusBanner.style.display = 'block';
+
+            resultSection.classList.add('show');
+            stepsBox.style.display = 'block';
+            solutionsBox.style.display = 'block';
+
+            equationDisplay.classList.add('highlight');
+            setTimeout(() => {
+                equationDisplay.classList.remove('highlight');
+            }, 300);
+        }
+
+        inputA.addEventListener('input', updateEquation);
+        inputB.addEventListener('input', updateEquation);
+        inputC.addEventListener('input', updateEquation);
+        btnSolve.addEventListener('click', solveEquation);
+
+        tipItems.forEach(item => {
+            item.addEventListener('click', () => {
+                inputA.value = item.dataset.a;
+                inputB.value = item.dataset.b;
+                inputC.value = item.dataset.c;
+                updateEquation();
+                solveEquation();
+            });
+        });
+
+        [inputA, inputB, inputC].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    solveEquation();
+                }
+            });
+        });
+    </script>
+</body>
 </html>
